@@ -24,7 +24,10 @@
     overflow: hidden;
   }
   section[id] { scroll-margin-top: 1rem; }
-  body:has(.site-navbar) :is(main[id], section[id]) { scroll-margin-top: 6.5rem; }
+  body:has(.site-navbar) :is(main[id], section[id], [id^="section-"]) { scroll-margin-top: 6rem; }
+  @media (min-width: 1024px) {
+    body:has(.site-navbar) :is(main[id], section[id], [id^="section-"]) { scroll-margin-top: 10.75rem; }
+  }
 }
 @layer components {
   [data-carousel-track="preinit"] {
@@ -260,7 +263,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.public-site) {
+  html {
     scroll-behavior: smooth;
   }
 

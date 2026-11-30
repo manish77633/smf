@@ -23,6 +23,8 @@ export async function GET(request: Request) {
     "phone",
     "email",
     "loan",
+    "location",
+    "loanAmount",
     "message",
     "source",
     "sourcePage",

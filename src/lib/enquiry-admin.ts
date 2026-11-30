@@ -14,6 +14,8 @@ export type Row = {
   phone: string;
   email?: string;
   loan: string;
+  location: string;
+  loanAmount: string;
   message?: string;
   source: string;
   sourcePage: string;

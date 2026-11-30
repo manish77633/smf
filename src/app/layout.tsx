@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { publicLanguage } from "@/lib/public-language";
+import SmoothScroll from "@/components/smooth-scroll";
 const jakarta = localFont({
   src: "./jakarta.woff2",
   weight: "200 800",
@@ -23,6 +24,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         className={`${jakarta.className} ${jakarta.variable} ${display.variable}`}
       >
         {children}
+        <SmoothScroll />
         <Toaster richColors position="top-right" />
       </body>
     </html>

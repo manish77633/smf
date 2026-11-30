@@ -129,6 +129,7 @@ export const sections = {
   bar: z.object({ left: text, right: text, icon: text, cta: action }),
   header: z.object({
     logo: media,
+    logoWidth: z.number().int().min(64).max(240).optional(),
     items: list(navItem),
     outline: action,
     primary: action,
@@ -230,6 +231,10 @@ export const sections = {
     emailPlaceholder: text,
     loanLabel: text,
     loanPlaceholder: text,
+    locationLabel: text.default("City / location"),
+    locationPlaceholder: text.default("Enter your city or location"),
+    loanAmountLabel: text.default("Loan amount required"),
+    loanAmountPlaceholder: text.default("Enter amount in ₹"),
     messageLabel: text,
     messagePlaceholder: text,
     consent: text,
@@ -243,6 +248,7 @@ export const sections = {
   footer: z.object({
     useHeaderLogo: flag.optional(),
     logo: media,
+    logoWidth: z.number().int().min(64).max(240).optional(),
     description: copy,
     columns: list(
       z.object({
@@ -365,6 +371,13 @@ export const enquirySchema = z.object({
     .toLowerCase()
     .pipe(z.union([z.literal(""), z.email()])),
   loan: z.string().min(1, "Select a loan").max(120),
+  location: z.string().trim().min(2, "Enter your city or location").max(160),
+  loanAmount: z
+    .string()
+    .trim()
+    .min(1, "Enter the loan amount you need")
+    .max(30)
+    .regex(/^(?:₹\s*)?\d[\d,]*(?:\.\d{1,2})?$/, "Enter a valid loan amount"),
   message: z.string().trim().max(1500),
   consent: z.boolean().refine(Boolean, "Please confirm your consent"),
   website: z.string().max(200),

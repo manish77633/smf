@@ -177,6 +177,10 @@ async function EnquiryResults({
                       "—"
                     )}
                   </dd>
+                  <dt>Location</dt>
+                  <dd>{r.location || "—"}</dd>
+                  <dt>Loan amount</dt>
+                  <dd>{r.loanAmount || "—"}</dd>
                   <dt>Message</dt>
                   <dd className="break-words whitespace-pre-wrap">
                     {r.message || "—"}

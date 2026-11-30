@@ -31,7 +31,6 @@ export async function saveContent(doc: unknown, publish: boolean) {
   try {
     const email = await actor();
     const revision = await saveSite(doc, publish, email);
-    revalidatePath("/admin", "layout");
     return { ok: true as const, revision };
   } catch (error) {
     console.error(

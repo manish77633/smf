@@ -68,6 +68,8 @@ const enquiry = new Schema(
     phone: { type: String, required: true },
     email: String,
     loan: { type: String, required: true },
+    location: { type: String, required: true },
+    loanAmount: { type: String, required: true },
     message: String,
     source: String,
     sourcePage: String,

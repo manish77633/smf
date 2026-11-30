@@ -53,6 +53,8 @@ export async function POST(request: Request) {
       JSON.stringify([
         enquiry.phone,
         enquiry.loan,
+        enquiry.location.toLowerCase(),
+        enquiry.loanAmount,
         enquiry.message.toLowerCase(),
         Math.floor(Date.now() / 900000),
       ]),

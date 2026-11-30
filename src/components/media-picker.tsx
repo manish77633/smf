@@ -1,6 +1,5 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Image as ImageIcon, RefreshCw, X } from "lucide-react";
@@ -19,7 +18,33 @@ export default function MediaPicker({
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState(""),
     [pending, start] = useTransition();
-  const list = media.filter((asset) =>
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+  const [uploads, setUploads] = useState<Asset[]>([]);
+  async function upload(file: File) {
+    setError("");
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Choose an image under 4 MB.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.set("file", file);
+      form.set("alt", "");
+      const response = await fetch("/api/media", { method: "POST", body: form });
+      const asset = await response.json();
+      if (!response.ok) throw new Error(asset.message);
+      setUploads((items) => [asset, ...items]);
+      onSelect(asset.url);
+      dialog.current?.close();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  }
+  const list = [...new Map([...uploads, ...media].map((asset) => [asset.url, asset])).values()].filter((asset) =>
     (asset.alt + " " + asset.url)
       .toLowerCase()
       .includes(query.toLowerCase().trim()),
@@ -34,7 +59,7 @@ export default function MediaPicker({
               alt=""
               fill
               sizes="40px"
-              className="object-cover"
+              className="object-contain"
               unoptimized
             />
           </span>
@@ -85,14 +110,22 @@ export default function MediaPicker({
           >
             <RefreshCw size={15} />
           </button>
-          <Link
-            target="_blank"
-            href="/admin/media"
-            className="text-xs font-bold underline"
-          >
-            Upload in Media Library ↗
-          </Link>
+          <label className="cursor-pointer rounded-lg border border-rule px-3 py-2 text-xs font-bold focus-within:ring-2">
+            {uploading ? "Uploading…" : "Upload from device"}
+            <input
+              className="sr-only"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={uploading}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = "";
+                if (file) void upload(file);
+              }}
+            />
+          </label>
         </div>
+        {error && <p role="alert" className="mb-3 text-sm text-brand">{error}</p>}
         {open &&
           (list.length ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -115,7 +148,7 @@ export default function MediaPicker({
                       alt=""
                       fill
                       sizes="(min-width: 640px) 230px, 45vw"
-                      className="object-cover"
+                      className="object-contain"
                     />
                   </span>
                   <span className="block truncate px-2 py-2 text-xs font-bold">

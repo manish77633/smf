@@ -2,7 +2,7 @@ import { bundledMedia } from "@/lib/bundled-media";
 import { redirect } from "next/navigation";
 import { adminEmail } from "@/auth";
 import Editor from "@/components/cms-editor";
-import LinkDestinations from "@/components/link-destinations";
+import LinkDestinations, { type LinkDestination } from "@/components/link-destinations";
 import { getDraft, getSite } from "@/lib/site";
 import { Media, Page } from "@/lib/db";
 import { sortVisible } from "@/lib/content";
@@ -23,8 +23,8 @@ export default async function CMS({
       .lean<{ url: string; alt: string }[]>(),
     Page.find({ key: /^page:/ })
       .sort({ "draft.title": 1 })
-      .select("key draft.title -_id")
-      .lean<{ key: string; draft: { title: string } }[]>(),
+      .select("key draft.title draft.sections.id draft.sections.label draft.sections.visible -_id")
+      .lean<{ key: string; draft: Omit<LinkDestination, "slug"> }[]>(),
     !tab || tab === "overview" || tab === "hero" ? getSite() : null,
   ]);
   const publishedHeroImages = published?.page.status === "published"
@@ -42,10 +42,10 @@ export default async function CMS({
     : [];
   initial.records.loans.sort((a, b) => a.order - b.order);
   return (
-    <>
       <LinkDestinations
-        pages={pages.map(({ key, draft }) => ({ slug: key.slice(5), title: draft.title }))}
-      />
+        pages={[{ slug: "", title: "Homepage", sections: initial.sections },
+          ...pages.map(({ key, draft }) => ({ ...draft, slug: key.slice(5) }))]}
+      >
       <Editor
         key={tab || "overview"}
         tab={tab || "overview"}
@@ -54,6 +54,6 @@ export default async function CMS({
         loanPageSlugs={pages.map((page) => page.key.slice(5))}
         publishedImages={<PublishedHeroImages images={publishedHeroImages} />}
       />
-    </>
+    </LinkDestinations>
   );
 }

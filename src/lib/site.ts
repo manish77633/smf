@@ -1,6 +1,5 @@
 import "server-only";
-import { createHash } from "node:crypto";
-import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import type { PipelineStage } from "mongoose";
 import { connect, Page, SiteSettings, Navigation, ContentModels } from "./db";
 import { draft, records, homeHighlights } from "./seed-content";
@@ -12,14 +11,38 @@ const bundledSite = {
   settings: { ...draft.settings, index: false, follow: false },
   bundled: true as const,
 };
-export async function getSite(): Promise<(Site & { bundled?: true }) | null> {
+export const getSite = cache(async (): Promise<(Site & { bundled?: true }) | null> => {
   if (!process.env.MONGODB_URI) return bundledSite;
-  const site = await (process.env.NODE_ENV === "development"
-    ? readPublished()
-    : published());
+  const site = await readPublished();
   return site === "unseeded" ? bundledSite : site && { ...site, sections: site.sections.map(withCurrentDefaults) };
-}
+});
 function withCurrentDefaults(section: Site["sections"][number]): Site["sections"][number] {
+  if ((section.type === "header" || section.type === "footer") &&
+      section.content.logo.image === "/images/smf.svg" &&
+      section.content.logoWidth === undefined) {
+    section = { ...section, content: {
+      ...section.content,
+      logo: { ...section.content.logo, image: "/images/smf-full.png" },
+    } } as typeof section;
+  }
+  if (section.type === "contact") {
+    const defaults = draft.sections.find((item) => item.type === "contact");
+    if (!defaults) return section;
+    return {
+      ...section,
+      content: {
+        ...defaults.content,
+        ...section.content,
+        locationLabel: section.content.locationLabel || "City / location",
+        locationPlaceholder:
+          section.content.locationPlaceholder || "Enter your city or location",
+        loanAmountLabel:
+          section.content.loanAmountLabel || "Loan amount required",
+        loanAmountPlaceholder:
+          section.content.loanAmountPlaceholder || "Enter amount in ₹",
+      },
+    };
+  }
   if (section.type === "trust" && !section.content.homeHighlights)
     return { ...section, content: { ...section.content, homeHighlights } };
   if (section.type !== "hero") return section;
@@ -56,16 +79,6 @@ async function readPublished(): Promise<Site | null | "unseeded"> {
   const row = await Page.findOne({ key: "home" }).lean<{ published?: Site }>();
   return row ? (row.published ?? null) : "unseeded";
 }
-const published = unstable_cache(
-  readPublished,
-  [
-    "published-home-v9",
-    createHash("sha256")
-      .update(process.env.MONGODB_URI || "")
-      .digest("hex"),
-  ],
-  { tags: [cacheTag], revalidate: 300 },
-);
 export async function getDraft(): Promise<Site & { revision: number }> {
   const mongoose = await connect();
   const session = await mongoose.startSession();

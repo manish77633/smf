@@ -27,7 +27,7 @@ const photo = (file: string, alt: string) => ({
   image: file ? "/images/" + file : "",
   alt,
 });
-const logo = photo("smf.svg", "Shree Mahavir Fincorp");
+const logo = photo("smf-full.png", "Shree Mahavir Fincorp");
 const details = {
   email: "shreemahavirfincorp@gmail.com",
   phone: "",
@@ -478,6 +478,10 @@ export const draft: Draft = {
       emailPlaceholder: "you@example.com",
       loanLabel: "Loan type",
       loanPlaceholder: "Select a loan",
+      locationLabel: "City / location",
+      locationPlaceholder: "Enter your city or location",
+      loanAmountLabel: "Loan amount required",
+      loanAmountPlaceholder: "Enter amount in ₹",
       messageLabel: "How can we help?",
       messagePlaceholder: "Tell us a little about your requirement",
       consent: "I agree to be contacted about this enquiry.",

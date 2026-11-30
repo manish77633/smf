@@ -117,7 +117,17 @@ function Block({
     const config = shared
       ? (({ recipient, ...copy }) => {
           void recipient;
-          return { ...copy, ...b.form };
+          return {
+            ...copy,
+            ...b.form,
+            locationLabel: b.form?.locationLabel || copy.locationLabel,
+            locationPlaceholder:
+              b.form?.locationPlaceholder || copy.locationPlaceholder,
+            loanAmountLabel:
+              b.form?.loanAmountLabel || copy.loanAmountLabel,
+            loanAmountPlaceholder:
+              b.form?.loanAmountPlaceholder || copy.loanAmountPlaceholder,
+          };
         })(shared)
       : undefined;
     return (
@@ -577,7 +587,7 @@ export function ContentPage({
       {shell
         .filter((s) => s.type === "bar" || s.type === "header")
         .map((s) => (
-          <div key={s.id} className="contents">
+          <div key={s.id} id={s.type === "header" ? undefined : `section-${s.id}`} className={s.type === "header" ? "contents" : "flow-root"}>
             {renderSection(s, site, false)}
           </div>
         ))}
@@ -596,11 +606,8 @@ export function ContentPage({
         {sections.map((s) => {
           const extraButton = !(s.type === "hero" && isLoanService(page.slug)) && s.secondaryAction?.label &&
             (s.secondaryAction.url || s.secondaryAction.enquiry);
-          if (s.spacing !== "extra" && !extraButton) {
-            return <Block key={s.id} block={s} site={site} primary={s === hero} pageSlug={page.slug} />;
-          }
           return (
-            <div key={s.id} className={s.spacing === "extra" ? "py-6 sm:py-10" : "contents"}>
+            <div key={s.id} id={`section-${s.id}`} className={s.spacing === "extra" ? "py-6 sm:py-10" : "flow-root"}>
               <Block block={s} site={site} primary={s === hero} pageSlug={page.slug} />
               {extraButton && s.secondaryAction && (
                 <div className="wrap pb-6">
@@ -616,7 +623,7 @@ export function ContentPage({
         ...shell.filter((s) => s.type === "banner"),
         ...shell.filter((s) => s.type === "footer"),
       ].map((s) => (
-        <div key={s.id} className="contents">
+        <div key={s.id} id={`section-${s.id}`} className="flow-root">
           {renderSection(s, site, false)}
         </div>
       ))}

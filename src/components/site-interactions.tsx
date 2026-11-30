@@ -37,14 +37,12 @@ type SiteLinkProps = Omit<ComponentPropsWithoutRef<"a">, "href"> & {
   href: string;
 };
 export function SiteLink({ href, ...props }: SiteLinkProps) {
-  if (["#contact", "/#contact", "/contact#contact"].includes(href))
-    href = companyEnquiryUrl;
   if (href === companyEnquiryUrl)
     return (
       <a {...props} href={href} target="_blank" rel="noopener noreferrer" />
     );
   return /^\/(?!\/)/.test(href) && !props.download ? (
-    <Link href={href} {...props} />
+    <Link href={href} prefetch={true} {...props} />
   ) : (
     <a href={href} {...props} />
   );
@@ -66,7 +64,7 @@ export function LinkButton({
 }) {
   const pathname = usePathname();
   const url =
-    action.enquiry || /^apply\b/i.test(action.label.trim())
+    action.enquiry
       ? companyEnquiryUrl
       : action.url;
   const current = navigation && url === pathname;
@@ -616,6 +614,8 @@ export function EnquiryForm({
       phone: "",
       email: "",
       loan: "",
+      location: "",
+      loanAmount: "",
       message: "",
       consent: false,
       website: "",
@@ -702,6 +702,40 @@ export function EnquiryForm({
           {errors.loan && (
             <span role="alert" className="block text-brand">
               {errors.loan.message}
+            </span>
+          )}
+        </label>
+        <label className="space-y-1 text-xs font-extrabold">
+          {c.locationLabel} *
+          <input
+            className="field font-normal"
+            type="text"
+            autoComplete="address-level2"
+            placeholder={c.locationPlaceholder}
+            aria-required
+            aria-invalid={!!errors.location}
+            {...register("location")}
+          />
+          {errors.location && (
+            <span role="alert" className="block text-brand">
+              {errors.location.message}
+            </span>
+          )}
+        </label>
+        <label className="space-y-1 text-xs font-extrabold">
+          {c.loanAmountLabel} *
+          <input
+            className="field font-normal"
+            type="text"
+            inputMode="decimal"
+            placeholder={c.loanAmountPlaceholder}
+            aria-required
+            aria-invalid={!!errors.loanAmount}
+            {...register("loanAmount")}
+          />
+          {errors.loanAmount && (
+            <span role="alert" className="block text-brand">
+              {errors.loanAmount.message}
             </span>
           )}
         </label>

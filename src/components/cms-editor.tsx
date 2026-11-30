@@ -1,5 +1,6 @@
 "use client";
 import { businessDetails } from "@/lib/contact-details";
+import { DestinationPicker } from "./link-destinations";
 import { homeHeroPhoto } from "@/lib/section-media";
 import dynamic from "next/dynamic";
 import { useEffect, useState, useTransition } from "react";
@@ -83,6 +84,7 @@ const fieldLabels: Record<string, string> = {
   contactFields: "Additional footer contact links",
   socials: "Social media links",
   useHeaderLogo: "Use the header logo in the footer",
+  logoWidth: "Logo width in pixels (64–240)",
   verified: "Figure is verified",
   eyebrow: "Small heading above title",
   highlight: "Title continuation",
@@ -456,7 +458,6 @@ export function Row({
         ) : (
           <input
             className="field font-normal"
-            list={name === "url" ? "site-link-destinations" : undefined}
             type={
               schema instanceof z.ZodNumber
                 ? "number"
@@ -465,6 +466,8 @@ export function Row({
                   : "text"
             }
             step={name === "opacity" ? "0.01" : "1"}
+            min={name === "logoWidth" ? 64 : undefined}
+            max={name === "logoWidth" ? 240 : undefined}
             value={String(value ?? "")}
             onChange={(e) =>
               onChange(
@@ -476,6 +479,7 @@ export function Row({
           />
         )}
       </label>
+      {name === "url" && <DestinationPicker onSelect={onChange} />}
       {isImage && (
         <MediaPicker
           media={media}
@@ -937,6 +941,13 @@ export default function Editor({ initial, tab, media, loanPageSlugs, publishedIm
     const headerLogo = section.type === "footer" && section.content.useHeaderLogo !== false
       ? doc.sections.find((item) => item.type === "header")?.content.logo
       : undefined;
+    const logoSettings = section.type === "header" || section.type === "footer"
+      ? {
+          photo: headerLogo?.image ? headerLogo : section.content.logo,
+          width: section.content.logoWidth ?? (section.type === "header" ? 220 : 192),
+          mobileMax: section.type === "header" ? 108 : 320,
+        }
+      : null;
     return (
       <>
         <label className="mb-4 grid max-w-md gap-1 text-xs font-bold">
@@ -969,16 +980,46 @@ export default function Editor({ initial, tab, media, loanPageSlugs, publishedIm
             />
           </div>
         )}
-        {section.type === "footer" && (
-          <div className="mb-3 text-sm text-muted">
+        {logoSettings && (
+          <div className="mb-5 grid gap-3 rounded-lg border border-rule bg-slate-50 p-4">
+            <label className="grid max-w-md gap-2 text-sm font-bold">
+              Logo size · {logoSettings.width} px
+              <input
+                type="range"
+                min={64}
+                max={240}
+                value={logoSettings.width}
+                onChange={(event) => {
+                  if (section.type === "header" || section.type === "footer") {
+                    editSection(section.id, {
+                      content: { ...section.content, logoWidth: event.currentTarget.valueAsNumber },
+                    });
+                  }
+                }}
+                className="w-full accent-navy"
+              />
+            </label>
             {headerLogo?.image && (
-              <p className="mb-2 flex items-center gap-3 break-all">
-                <Image src={headerLogo.image} alt={headerLogo.alt} width={80} height={40}
-                  className="h-10 w-20 shrink-0 object-contain" unoptimized />
-                <span>Using the header logo <strong>{headerLogo.image}</strong></span>
-              </p>
+              <p className="text-xs text-muted">Using the header image. Turn off “Use the header logo in the footer” to select a separate image.</p>
             )}
-            <p>Turn off the header logo option to use a separate footer logo.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[["Desktop", 240], ["Mobile · 360 px screen", logoSettings.mobileMax]].map(([label, max]) => (
+                <div key={label} className="min-w-0">
+                  <p className="mb-1 text-xs font-bold">{label}</p>
+                  <div className={section.type === "footer" ? "rounded-md bg-ink p-2" : "rounded-md border border-rule bg-white p-2"}>
+                    <div className="relative aspect-[1.5] max-w-full rounded-lg bg-white"
+                      style={{ width: Math.min(logoSettings.width, Number(max)),
+                        height: section.type === "header" ? (max === 240 ? 138 : 64) : undefined }}>
+                      {logoSettings.photo.image && (
+                        <Image src={logoSettings.photo.image} alt={logoSettings.photo.alt}
+                          fill sizes="240px" className={section.type === "header" ? "object-contain" : "object-contain p-1.5"} unoptimized />
+                      )}
+                    </div>
+                    {!logoSettings.photo.image && <p className="text-xs">Choose a logo image below.</p>}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
         {section.type === "testimonials" && (
@@ -991,9 +1032,9 @@ export default function Editor({ initial, tab, media, loanPageSlugs, publishedIm
           schema={homepageSectionEditors[section.type]}
           value={
             section.type === "header"
-              ? { loanMenu: true, loanMenuUrl: "/services", ...section.content }
+              ? { loanMenu: true, loanMenuUrl: "/services", logoWidth: 220, ...section.content }
               : section.type === "footer"
-                ? { useHeaderLogo: true, ...section.content }
+                ? { useHeaderLogo: true, logoWidth: 192, ...section.content }
                 : section.type === "hero"
                   ? { ...section.content, slides: section.content.slides.map((slide) => ({
                       ...slide, photo: homeHeroPhoto(slide.photo),

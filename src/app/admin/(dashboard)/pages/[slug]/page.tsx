@@ -6,7 +6,7 @@ import { getDraft } from "@/lib/site";
 import { emptySeo } from "@/lib/seed-content";
 import type { PageRecord } from "@/lib/page-store";
 import PageEditor from "@/components/page-editor";
-import LinkDestinations from "@/components/link-destinations";
+import LinkDestinations, { type LinkDestination } from "@/components/link-destinations";
 import { businessDetails } from "@/lib/contact-details";
 import { formFields } from "@/lib/pages";
 import PublishedHeroImages from "@/components/published-hero-images";
@@ -31,8 +31,8 @@ export default async function Edit({
     getDraft(),
     Page.find({ key: /^page:/ })
       .sort({ "draft.title": 1 })
-      .select("draft.slug draft.title -_id")
-      .lean<{ draft: { slug: string; title: string } }[]>(),
+      .select("draft.slug draft.title draft.sections.id draft.sections.label draft.sections.visible -_id")
+      .lean<{ draft: LinkDestination }[]>(),
   ]);
   if (slug !== "new" && !record) notFound();
   const contact = site.sections.find((section) => section.type === "contact");
@@ -49,8 +49,8 @@ export default async function Edit({
         .lean<{ createdAt: Date }[]>()
     : [];
   return (
-    <>
-      <LinkDestinations pages={pages.map(({ draft }) => draft)} />
+      <LinkDestinations pages={[{ slug: "", title: "Homepage", sections: site.sections },
+        ...pages.map(({ draft }) => draft)]}>
       <PageEditor
         key={slug}
         initial={
@@ -72,6 +72,6 @@ export default async function Edit({
               : [])];
           })} />}
       />
-    </>
+    </LinkDestinations>
   );
 }

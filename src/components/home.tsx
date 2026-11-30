@@ -46,11 +46,13 @@ export function Picture({
   className = "",
   sizes,
   priority = false,
+  fit = "cover",
 }: {
   photo: Photo;
   className?: string;
   sizes: string;
   priority?: boolean;
+  fit?: "cover" | "contain";
 }) {
   return photo.image ? (
     <Image
@@ -58,19 +60,20 @@ export function Picture({
       alt={photo.alt}
       fill
       sizes={sizes}
-      className={"object-cover " + className}
+      className={(fit === "contain" ? "object-contain " : "object-cover ") + className}
       preload={priority}
     />
   ) : null;
 }
-function Logo({ photo }: { photo: Photo }) {
+function Logo({ photo, width = 220 }: { photo: Photo; width?: number }) {
   return (
     <Link
       href="/"
-      className="relative block h-11 w-24 shrink-0 md:h-14 md:w-32"
+      className="relative block h-16 max-w-[min(108px,40vw)] shrink-0 lg:h-[138px] lg:max-w-none"
+      style={{ width }}
       aria-label="Home"
     >
-      <Picture photo={photo} className="object-contain" sizes="128px" />
+      <Picture photo={photo} fit="contain" sizes={`(min-width: 1024px) ${width}px, 108px`} />
     </Link>
   );
 }
@@ -240,9 +243,9 @@ const sectionViews: SectionViews = {
       </>
     );
     return (
-      <header className="site-navbar sticky top-0 z-30 border-b border-rule bg-white">
-        <div className="wrap flex min-h-[72px] items-center justify-between gap-5 lg:min-h-[82px]">
-          <Logo photo={d.logo} />
+      <header id={`section-${s.id}`} className="site-navbar sticky top-0 z-30 border-b border-rule bg-white">
+        <div className="wrap flex min-h-[56px] items-center justify-between gap-5">
+          <Logo photo={d.logo} width={d.logoWidth} />
           <nav
             aria-label="Main navigation"
             className="hidden items-center gap-[clamp(.65rem,1.6vw,1.9rem)] text-[13px] lg:flex"
@@ -862,15 +865,14 @@ const sectionViews: SectionViews = {
               <Link
                 href="/"
                 aria-label="Home"
-                className={
-                  "relative block h-[57px] w-32 rounded-lg" +
-                  (headerLogo?.image ? " bg-white" : "")
-                }
+                className="relative block aspect-[1.5] max-w-full rounded-lg bg-white"
+                style={{ width: d.logoWidth ?? 192 }}
               >
                 <Picture
                   photo={headerLogo?.image ? headerLogo : d.logo}
-                  className="object-contain p-1.5"
-                  sizes="128px"
+                  fit="contain"
+                  className="p-1.5"
+                  sizes={(d.logoWidth ?? 192) + "px"}
                 />
               </Link>
               <p className="mt-4 max-w-[330px] text-sm leading-relaxed md:text-base">
@@ -1018,7 +1020,7 @@ export function Home({
   const content = display.filter((s) => s.type !== "bar" && s.type !== "header" && s.type !== "footer");
   const footer = display.filter((s) => s.type === "footer");
   const render = (section: Section) => (
-    <div key={section.id} className="contents" data-section={section.type}>
+    <div key={section.id} id={section.type === "header" ? undefined : `section-${section.id}`} className={section.type === "header" ? "contents" : "flow-root"} data-section={section.type}>
       {renderSection(
         section.type === "header"
           ? {
