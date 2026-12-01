@@ -617,7 +617,7 @@ const sectionViews: SectionViews = {
       <section id="videos" className="band bg-tint">
         <div className="wrap">
           <Intro data={s.content} />
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div role="group" aria-label="Financial videos" className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-4 lg:gap-5">
             {items.map((item) => (
               <VideoPlayer
                 key={item.order}

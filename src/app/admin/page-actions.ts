@@ -1,9 +1,10 @@
 "use server";
 import { z } from "zod";
 import mongoose from "mongoose";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { adminEmail } from "@/auth";
 import { connect, Page, AuditLog } from "@/lib/db";
+import { publicPagesTag } from "@/lib/page-store";
 import { editablePage } from "@/lib/pages";
 import { protectPublishedMedia } from "@/lib/publish-media";
 import { cleanRich } from "@/lib/rich";
@@ -65,6 +66,7 @@ export async function editPage(input: unknown) {
         { session },
       );
     });
+    updateTag(publicPagesTag);
     revalidatePath("/" + page.slug);
     revalidatePath("/sitemap.xml");
     revalidatePath("/admin/pages");

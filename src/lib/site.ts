@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import type { PipelineStage } from "mongoose";
 import { connect, Page, SiteSettings, Navigation, ContentModels } from "./db";
 import { draft, records, homeHighlights } from "./seed-content";
@@ -74,11 +75,11 @@ function withCurrentDefaults(section: Site["sections"][number]): Site["sections"
     },
   };
 }
-async function readPublished(): Promise<Site | null | "unseeded"> {
+const readPublished = unstable_cache(async (): Promise<Site | null | "unseeded"> => {
   await connect();
   const row = await Page.findOne({ key: "home" }).lean<{ published?: Site }>();
   return row ? (row.published ?? null) : "unseeded";
-}
+}, [cacheTag], { tags: [cacheTag], revalidate: 300 });
 export async function getDraft(): Promise<Site & { revision: number }> {
   const mongoose = await connect();
   const session = await mongoose.startSession();

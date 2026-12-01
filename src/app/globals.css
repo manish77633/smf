@@ -263,10 +263,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-
   @supports (animation-timeline: view()) {
     .story-photo img {
       animation: story-photo linear both;

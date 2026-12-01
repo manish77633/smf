@@ -79,7 +79,10 @@ function Block({
     const photo = pageHeroPhoto(pageSlug, b.photo);
     const loanHero = isLoanService(pageSlug);
     return (
-      <section className={`public-hero detail-hero relative isolate overflow-hidden${loanHero ? " loan-hero" : ""}`}>
+      <section
+        id={primary && pageSlug === "services" ? "services-hero" : undefined}
+        className={`public-hero detail-hero relative isolate overflow-hidden${loanHero ? " loan-hero" : ""}`}
+      >
         <HeroPhoto photo={photo} mobile={b.mobilePhoto} className="detail-hero-photo" priority={primary} fullWidth={loanHero} />
         <div className="public-hero-inner wrap detail-hero-inner relative py-[clamp(48px,5vw,76px)]">
           <div>

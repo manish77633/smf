@@ -21,7 +21,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { z } from "zod";
 import {
   enquirySchema,
@@ -42,13 +42,27 @@ const applicationLabels = new Set([
 type SiteLinkProps = Omit<ComponentPropsWithoutRef<"a">, "href"> & {
   href: string;
 };
-export function SiteLink({ href, ...props }: SiteLinkProps) {
+export function SiteLink({ href: destination, ...props }: SiteLinkProps) {
+  const href = destination === "/services" ? "/services#services-hero" : destination;
   if (href === companyEnquiryUrl)
     return (
       <a {...props} href={href} target="_blank" rel="noopener noreferrer" />
     );
   return /^\/(?!\/)/.test(href) && !props.download ? (
-    <Link href={href} prefetch={true} {...props} />
+    <Link
+      href={href}
+      prefetch={true}
+      onNavigate={(event) => {
+        if (href !== location.pathname + location.search + location.hash) return;
+        event.preventDefault();
+        if (location.hash) {
+          document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+        } else {
+          window.scrollTo(0, 0);
+        }
+      }}
+      {...props}
+    />
   ) : (
     <a href={href} {...props} />
   );
@@ -255,12 +269,22 @@ export function FloatingActions({
 }
 export function MobileNav({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
   return (
     <div className="lg:hidden">
       <button
         className="arrow"
         aria-label="Open navigation"
-        onClick={() => ref.current?.showModal()}
+        onClick={() => {
+          const menu = ref.current;
+          if (!menu) return;
+          menu.showModal();
+          const paths = new Set(
+            Array.from(menu.querySelectorAll<HTMLAnchorElement>("a[href]"), (link) => link.getAttribute("href"))
+              .filter((href): href is string => !!href && /^\/(?!\/|#)/.test(href)),
+          );
+          for (const path of paths) router.prefetch(path);
+        }}
       >
         <Menu size={22} />
       </button>
@@ -524,21 +548,8 @@ export function VideoPlayer({
   children: ReactNode;
 }) {
   const [play, setPlay] = useState(false);
-  const [inView, setInView] = useState(false);
-  const card = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const element = card.current;
-    if (!element || !video) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      setInView(true);
-      observer.disconnect();
-    }, { threshold: 0.15 });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [video]);
   return (
-    <div ref={card} className="panel relative aspect-[9/16] overflow-hidden rounded-[18px] bg-ink text-white">
+    <div className="panel relative aspect-[9/16] w-[clamp(202px,67vw,280px)] shrink-0 snap-start overflow-hidden rounded-[18px] bg-ink text-white md:w-full">
       {play && sample ? (
         <video
           controls
@@ -548,7 +559,7 @@ export function VideoPlayer({
           className="absolute size-full"
           src={sample}
         />
-      ) : video && (inView || play) ? (
+      ) : video ? (
         <iframe
           title={title}
           src={

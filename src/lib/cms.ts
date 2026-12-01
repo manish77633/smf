@@ -24,6 +24,7 @@ import {
   type Records,
 } from "./content";
 import { cacheTag } from "./site";
+import { publicPagesTag } from "./page-store";
 import { cleanRich } from "./rich";
 import { editablePage, loanPageFor } from "./pages";
 import { protectPublishedMedia } from "./publish-media";
@@ -248,6 +249,7 @@ export async function saveSite(
   }
   if (publish) {
     updateTag(cacheTag);
+    updateTag(publicPagesTag);
     revalidatePath("/sitemap.xml");
     revalidatePath("/admin/pages");
   }

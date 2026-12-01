@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { connect, Page } from "./db";
 import {
   businessLoanPage,
@@ -15,13 +16,19 @@ export type PageRecord = {
   published?: EditablePage;
   revision: number;
 };
+export const publicPagesTag = "published-content-pages";
+const readPublishedPage = unstable_cache(async (slug: string) => {
+  await connect();
+  const row = await Page.findOne({ key: "page:" + slug })
+    .select("published -_id")
+    .lean<Pick<PageRecord, "published">>();
+  return row ? { published: row.published ?? null } : null;
+}, [publicPagesTag], { tags: [publicPagesTag], revalidate: 300 });
+
 export const publicPage = cache(
   async (slug: string): Promise<EditablePage | null> => {
     if (process.env.MONGODB_URI) {
-      await connect();
-      const row = await Page.findOne({ key: "page:" + slug })
-        .select("published -_id")
-        .lean<Pick<PageRecord, "published">>();
+      const row = await readPublishedPage(slug);
       if (row || !(await getSite())?.bundled) return row?.published ?? null;
     }
     const page = [servicesPage, contactPage, businessLoanPage].find(

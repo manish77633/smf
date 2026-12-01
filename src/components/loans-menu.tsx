@@ -1,9 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Icon } from "./site-icons";
+import { SiteLink } from "./site-interactions";
 type Loan = { slug: string; title: string; icon: string };
 export function LoansMenu({
   name,
@@ -49,14 +49,14 @@ export function LoansMenu({
       }}
     >
       <div className="flex items-center gap-1">
-        <Link
+        <SiteLink
           href={href}
           className={
             "font-bold hover:text-brand " + (active ? "text-brand" : "")
           }
         >
           {name}
-        </Link>
+        </SiteLink>
         <button
           ref={control}
           data-menu-toggle
@@ -87,7 +87,7 @@ export function LoansMenu({
             <ul className={"grid gap-1 " + (!mobile ? "grid-cols-2" : "")}>
               {loans.map((l) => (
                 <li key={l.slug}>
-                  <Link
+                  <SiteLink
                     onClick={() => setOpen(false)}
                     href={"/" + l.slug}
                     className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-1.5 font-bold transition-colors hover:bg-softblue hover:text-brand"
@@ -96,18 +96,18 @@ export function LoansMenu({
                       <Icon name={l.icon} size={15} />
                     </span>
                     {l.title}
-                  </Link>
+                  </SiteLink>
                 </li>
               ))}
             </ul>
-            <Link
+            <SiteLink
               href={href}
               onClick={() => setOpen(false)}
               className="mt-2 flex items-center justify-between rounded-md border-t border-rule px-2 pt-3 pb-1 font-bold text-brand hover:underline"
             >
               <span>View all services</span>
               <ArrowRight size={14} aria-hidden />
-            </Link>
+            </SiteLink>
           </div>
         </div>
       )}

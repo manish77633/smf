@@ -7,6 +7,7 @@ import { adminEmail } from "@/auth";
 import { seo, slug } from "@/lib/content";
 import { AuditLog, connect, Page, SiteSettings } from "@/lib/db";
 import { canonicalUrl } from "@/lib/metadata";
+import { publicPagesTag } from "@/lib/page-store";
 import { protectPublishedMedia } from "@/lib/publish-media";
 import { seoSettings } from "@/lib/seo-settings";
 import { cacheTag } from "@/lib/site";
@@ -79,7 +80,7 @@ export async function saveSeo(input: unknown) {
       );
     });
     if (data.publish) {
-      if (key === "home") updateTag(cacheTag);
+      updateTag(key === "home" ? cacheTag : publicPagesTag);
       if (data.target === "site") revalidatePath("/", "layout");
       else revalidatePath(path);
       revalidatePath("/sitemap.xml");
