@@ -17,6 +17,7 @@ const hindi: Record<string, string> = {
   "Construction Loan": "निर्माण ऋण",
   "Loan Against Property": "संपत्ति के बदले ऋण",
   "Apply Now": "अभी आवेदन करें",
+  "Apply for a Loan": "ऋण के लिए आवेदन करें",
   "Talk to Our Team": "हमारी टीम से बात करें",
   "Contact Our Team": "हमारी टीम से संपर्क करें",
   "Explore Our Loans": "हमारे ऋण विकल्प देखें",

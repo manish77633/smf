@@ -33,6 +33,12 @@ type Source = z.input<typeof enquirySchema>["source"];
 type Options = { value: string; label: string }[];
 export type FormCopy = Omit<Content<"contact">, "recipient">;
 const companyEnquiryUrl = "https://smfincorplead.ditionline.com/";
+const applicationLabels = new Set([
+  "apply now",
+  "apply for a loan",
+  "अभी आवेदन करें",
+  "ऋण के लिए आवेदन करें",
+]);
 type SiteLinkProps = Omit<ComponentPropsWithoutRef<"a">, "href"> & {
   href: string;
 };
@@ -63,10 +69,9 @@ export function LinkButton({
   children?: ReactNode;
 }) {
   const pathname = usePathname();
-  const url =
-    action.enquiry
-      ? companyEnquiryUrl
-      : action.url;
+  const isApplication = applicationLabels.has(action.label.trim().toLowerCase());
+  const isContactLink = action.enquiry || action.url === "#contact" || action.url === "/#contact";
+  const url = isApplication ? companyEnquiryUrl : isContactLink ? "/contact" : action.url;
   const current = navigation && url === pathname;
   const parent =
     navigation && url === "/services" && pathname === "/business-loan";
