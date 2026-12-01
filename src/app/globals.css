@@ -430,10 +430,10 @@
   transform:rotate(-3deg);
 }
 @media(min-width:1024px) {
-  .public-site [data-section="header"] .wrap,
-  .public-site [data-section="bar"] .wrap { width:91%; }
-  .public-site [data-section="header"] header .wrap { min-height:84px; }
-  .public-site [data-section="header"] header a[aria-label="Home"] { width:176px; height:68px; }
+  .site-navbar > .wrap,
+  [data-section="bar"] .wrap { width:91%; }
+  .site-navbar > .wrap { min-height:84px; }
+  .site-navbar a[aria-label="Home"] { height:68px; }
   .reference-hero-inner p:not(.eyebrow) { font-size:clamp(1rem,1.45vw,1.4rem); line-height:1.15; }
   .reference-hero-photo::after {
     content:"";
@@ -447,6 +447,45 @@
     background:#fff;
     transform:rotate(38deg);
   }
+}
+
+.about-section {
+  background-color: #f8f7f6;
+  background-image: repeating-linear-gradient(135deg, transparent 0 32px, #09244b06 33px 35px, transparent 36px 70px),
+    repeating-linear-gradient(45deg, transparent 0 32px, #09244b06 33px 35px, transparent 36px 70px);
+}
+.about-section > .wrap { width: min(calc(100% - 5rem), 1440px); }
+.about-track {
+  --about-slide-gap: clamp(1rem, 2vw, 2rem);
+  margin-inline-end: calc(-1 * var(--about-slide-gap));
+}
+.about-slide {
+  flex: 0 0 100%;
+  padding-inline-end: var(--about-slide-gap);
+}
+.carousel-side-controls {
+  position: absolute;
+  inset: 0 -2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.carousel-side-controls .arrow {
+  width: 1.875rem;
+  height: 1.875rem;
+  border: 0;
+  background: white;
+  color: var(--color-brand);
+  box-shadow: 0 2px 6px #09244b18;
+  pointer-events: auto;
+}
+@media (min-width: 768px) {
+  /* Embla measures whole pixels, so round up to keep the two-card loop viable. */
+  .about-slide { flex-basis: calc(50% + 1px); }
+  .about-section > .wrap { width: min(calc(100% - 7rem), 1440px); }
+  .carousel-side-controls { inset-inline: -2.875rem; }
+  .carousel-side-controls .arrow { width: 2.25rem; height: 2.25rem; }
 }
 
 .detail-hero { background:#fff8f0; color:#09244b; }

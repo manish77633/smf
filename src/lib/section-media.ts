@@ -11,7 +11,7 @@ const loanImages: Record<string, string> = {
 };
 const pageHeroImages: Record<string, string> = {
   ...loanImages,
-  contact: "team.jpg",
+  contact: "contact-rural-branch.webp",
   services: "reference-hero.webp",
   "home-loan": "home.jpg",
 };
@@ -52,9 +52,26 @@ export function pageHeroPhoto(slug: string, photo: Photo): Photo {
     if (photo.image && photo.image !== "/images/" + loanImages[slug]) return photo;
     return defaultPhoto("finance-" + slug + "-hero.webp");
   }
+  if (slug === "contact" && (!photo.image || photo.image === "/images/team.jpg")) {
+    return defaultPhoto(pageHeroImages.contact);
+  }
   if (photo.image) return photo;
   const fallback = defaultPhoto(Object.hasOwn(pageHeroImages, slug) ? pageHeroImages[slug] : undefined);
   return { ...fallback, alt: photo.alt || fallback.alt };
+}
+
+const journalImages = new Map([
+  ["financial-basics", ["checklist.jpg", "journal-loan-checklist.webp"]],
+  ["compare-loan-options", ["compare.jpg", "journal-loan-options.webp"]],
+  ["plan-for-a-big-goal", ["home.jpg", "journal-planning.webp"]],
+]);
+
+export function journalPhoto(slug: string, photo: Photo): Photo {
+  const images = journalImages.get(slug);
+  if (images && (!photo.image || photo.image === "/images/" + images[0])) {
+    return defaultPhoto(images[1]);
+  }
+  return photo;
 }
 
 export function homeHeroPhoto(photo: Photo): Photo {

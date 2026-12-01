@@ -293,6 +293,7 @@ export function Carousel({
   delay = 7000,
   caption,
   initial = 0,
+  sideControls = false,
 }: {
   children: ReactNode;
   count: number;
@@ -301,15 +302,16 @@ export function Carousel({
   delay?: number;
   caption?: string;
   initial?: number;
+  sideControls?: boolean;
 }) {
   const [viewport, api] = useEmblaCarousel({
     align: "start",
     startIndex: initial,
-    loop: hero,
+    loop: hero || sideControls,
     containScroll: "trimSnaps",
   });
   const [active, setActive] = useState(initial);
-  const [edges, setEdges] = useState([false, count > 1]);
+  const [edges, setEdges] = useState([sideControls && count > 1, count > 1]);
   const [paused, pause] = useState(false);
   const [hover, setHover] = useState(false);
   useEffect(() => {
@@ -361,7 +363,7 @@ export function Carousel({
     else api?.scrollTo(index, jump);
   };
   const buttons = (
-    <div className="flex gap-2">
+    <div className={sideControls ? "carousel-side-controls" : "flex gap-2"}>
       <button
         className="arrow disabled:opacity-40"
         aria-label="Previous slide"
@@ -390,7 +392,7 @@ export function Carousel({
       <div ref={viewport} className="overflow-hidden">
         <div
           className={
-            hero ? "flex touch-pan-y" : "flex touch-pan-y gap-4 lg:gap-5"
+            hero ? "flex touch-pan-y" : sideControls ? "about-track flex touch-pan-y" : "flex touch-pan-y gap-4 lg:gap-5"
           }
           data-carousel-track={!api && hero ? "preinit" : undefined}
           style={
@@ -426,6 +428,8 @@ export function Carousel({
             <div className="pointer-events-auto">{buttons}</div>
           </div>
         )
+      ) : sideControls ? (
+        count > 1 && buttons
       ) : (
         <div className="mt-6 flex min-h-10 items-center justify-between gap-3 text-sm">
           <span className="text-muted">{caption}</span>

@@ -1,4 +1,10 @@
 export const bundledMedia = [
+  ["about-dairy.webp", "Dairy entrepreneur with a milk can in a village courtyard"],
+  ["about-kirana.webp", "Kirana shop owner at his counter in a village shop"],
+  ["contact-rural-branch.webp", "Cooperative branch adviser talking with a customer"],
+  ["journal-loan-checklist.webp", "Small business owner organizing loan paperwork at a shop counter"],
+  ["journal-loan-options.webp", "Woman reviewing household finances with a notebook and calculator"],
+  ["journal-planning.webp", "Family and mason reviewing a home under construction"],
   ["finance-gold-loan-hero.webp","Gold bangles on a brass tray"],
   ["finance-gold-loan-overview.webp","Jeweller inspecting gold jewellery"],
   ["finance-construction-loan-hero.webp","Architect at a residential construction site"],

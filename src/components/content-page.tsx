@@ -587,7 +587,7 @@ export function ContentPage({
       {shell
         .filter((s) => s.type === "bar" || s.type === "header")
         .map((s) => (
-          <div key={s.id} id={s.type === "header" ? undefined : `section-${s.id}`} className={s.type === "header" ? "contents" : "flow-root"}>
+          <div key={s.id} id={s.type === "header" ? undefined : `section-${s.id}`} className={s.type === "header" ? "contents" : "flow-root"} data-section={s.type}>
             {renderSection(s, site, false)}
           </div>
         ))}

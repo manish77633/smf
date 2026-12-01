@@ -15,7 +15,7 @@ import {
   type Section,
   type Site,
 } from "@/lib/content";
-import { homeHeroPhoto } from "@/lib/section-media";
+import { homeHeroPhoto, journalPhoto } from "@/lib/section-media";
 import HeroPhoto from "./hero-photo";
 import { homeHighlights } from "@/lib/seed-content";
 import { LanguageSwitch } from "./language-switch";
@@ -469,41 +469,70 @@ const sectionViews: SectionViews = {
   },
   about(s) {
     const d = s.content;
+    const cards = [
+      {
+        photo: { image: "/images/about-dairy.webp", alt: "Dairy entrepreneur with a milk can in a village courtyard" },
+        title: "Want to grow your dairy business?",
+        hindi: "क्या आप अपने दूध के व्यवसाय को बढ़ाना चाहते हैं?",
+      },
+      {
+        photo: { image: "/images/about-kirana.webp", alt: "Kirana shop owner at his counter in a village shop" },
+        title: "Need a loan to buy new stock for your shop?",
+        hindi: "क्या आप नया स्टॉक खरीदने के लिए लोन लेना चाहते हैं?",
+      },
+      {
+        photo: { image: "/images/about-farming.webp", alt: "Rajasthani farmer in a mustard field with a tractor in the background" },
+        title: "Need funds for a tractor, irrigation, seeds or fertiliser?",
+        hindi: "क्या आपको ट्रैक्टर, सिंचाई, बीज या खाद के लिए धन की ज़रूरत है?",
+      },
+    ];
+    if (d.photo.image && d.photo.image !== "/images/team.jpg") {
+      cards.push({ photo: d.photo, title: [d.badge, d.badgeAccent].filter(Boolean).join(" "), hindi: "" });
+    }
     return (
       <section
         id="about"
-        className="band story-section section-texture bg-tint"
+        className="band about-section"
       >
-        <div className="wrap grid items-center gap-12 lg:grid-cols-2 lg:gap-[6%]">
-          <div className="relative mr-[12%]">
-            <div className="story-photo relative aspect-[1.12] overflow-hidden rounded-[20px] bg-softblue shadow-[0_18px_40px_#09244b15]">
-              <Picture photo={d.photo} sizes="(min-width: 1024px) 42vw, 90vw" />
-            </div>
-            <div className="absolute -right-[14%] bottom-0 max-w-[49%] rounded-[14px] bg-brand p-4 text-white shadow-[0_10px_28px_#c91e2338] md:p-6">
-              <p className="text-[clamp(19px,2.8vw,38px)] leading-none font-extrabold tracking-tight">
-                {d.badge}{" "}
-                <span className="text-sm font-extrabold">{d.badgeAccent}</span>
-              </p>
-              <p className="mt-2 text-[13px] leading-relaxed">{d.badgeCopy}</p>
-            </div>
-          </div>
-          <div>
+        <div className="wrap">
+          <Carousel count={cards.length} sideControls>
+            {cards.map(({ photo, title, hindi }) => (
+              <div key={title} className="about-slide min-w-0">
+                <figure className="grid h-full overflow-hidden rounded-lg bg-navy">
+                  <div className="relative aspect-[1.85]">
+                    <Picture photo={photo} sizes="(min-width: 768px) 44vw, 85vw" />
+                  </div>
+                  <figcaption className="grid min-h-20 place-items-center px-4 py-3 text-center text-base leading-snug font-extrabold text-white md:text-lg xl:text-2xl">
+                    {hindi ? (
+                      <>
+                        <span className="[[lang=hi]_&]:hidden">{title}</span>
+                        <span lang="hi" className="hidden [[lang=hi]_&]:inline">{hindi}</span>
+                      </>
+                    ) : title}
+                  </figcaption>
+                </figure>
+              </div>
+            ))}
+          </Carousel>
+          <div className="mt-10 grid gap-5 lg:mt-14 lg:grid-cols-2 lg:gap-[6%]">
             <Intro data={d} />
-            <div
-              className="rich copy mt-5"
-              dangerouslySetInnerHTML={{ __html: cleanRich(d.body) }}
-            />
-            <ul className="my-6 grid gap-3 text-xs font-extrabold sm:grid-cols-2 md:text-sm">
-              {sortVisible(d.features).map((item, i) => (
-                <li key={i} className="flex items-center gap-2">
-                  <span className={check}>
-                    <Icon name={item.icon} size={13} />
-                  </span>
-                  {item.label}
-                </li>
-              ))}
-            </ul>
-            <LinkButton action={d.cta} />
+            <div>
+              <div
+                className="rich copy mt-5"
+                dangerouslySetInnerHTML={{ __html: cleanRich(d.body) }}
+              />
+              <ul className="my-6 grid gap-3 text-xs font-extrabold sm:grid-cols-2 md:text-sm">
+                {sortVisible(d.features).map((item, i) => (
+                  <li key={i} className="flex items-center gap-2">
+                    <span className={check}>
+                      <Icon name={item.icon} size={13} />
+                    </span>
+                    {item.label}
+                  </li>
+                ))}
+              </ul>
+              <LinkButton action={d.cta} />
+            </div>
           </div>
         </div>
       </section>
@@ -730,7 +759,7 @@ const sectionViews: SectionViews = {
                 >
                   <div className="relative aspect-video bg-softblue">
                     <Picture
-                      photo={item.photo}
+                      photo={journalPhoto(item.slug, item.photo)}
                       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 90vw"
                     />
                   </div>
