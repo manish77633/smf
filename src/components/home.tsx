@@ -17,7 +17,7 @@ import {
 } from "@/lib/content";
 import { homeHeroPhoto, journalPhoto } from "@/lib/section-media";
 import HeroPhoto from "./hero-photo";
-import { homeHighlights } from "@/lib/seed-content";
+import { footerSocials, homeHighlights, homepageShorts } from "@/lib/seed-content";
 import { LanguageSwitch } from "./language-switch";
 import { loanOptions } from "@/lib/site";
 import { cleanRich } from "@/lib/rich";
@@ -610,53 +610,23 @@ const sectionViews: SectionViews = {
       : sortVisible(r.videos).filter(
           (i) => sampleVideo(i.youtube) || youtubeId(i.youtube),
         );
-    const items = published.length
+    const items = published.some((item) => youtubeId(item.youtube))
       ? published
-      : [
-          "Understanding your loan options",
-          "Plan your next financial step",
-          "Your questions, answered",
-        ].map((title) => ({
-          title,
-          description: "Video coming soon",
-          youtube: "",
-          thumbnail: { image: "", alt: "" },
-        }));
+      : homepageShorts;
     return (
-      <section id="videos" className="band">
+      <section id="videos" className="band bg-tint">
         <div className="wrap">
           <Intro data={s.content} />
-          <div className="mt-8 grid gap-4 md:grid-cols-3 lg:gap-5">
-            {items.map((item, i) => (
-              <article
-                key={i}
-                className="panel overflow-hidden shadow-[0_10px_24px_#09244b09]"
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {items.map((item) => (
+              <VideoPlayer
+                key={item.order}
+                video={youtubeId(item.youtube)}
+                sample={sampleVideo(item.youtube) ? item.youtube : undefined}
+                title={item.title}
               >
-                <VideoPlayer
-                  video={youtubeId(item.youtube)}
-                  sample={sampleVideo(item.youtube) ? item.youtube : undefined}
-                  title={item.title}
-                >
-                  <Picture
-                    photo={item.thumbnail}
-                    sizes="(min-width: 768px) 33vw, 90vw"
-                  />
-                  {!item.thumbnail.image && !item.youtube && (
-                    <span className="absolute inset-0 grid place-items-center text-sm text-blue-100">
-                      Video awaiting approval
-                    </span>
-                  )}
-                </VideoPlayer>
-                <div className="p-5">
-                  {sampleVideo(item.youtube) && (
-                    <p className="mb-2 text-xs font-semibold text-muted">
-                      Sample video
-                    </p>
-                  )}
-                  <h3 className="font-extrabold">{item.title}</h3>
-                  <p className="mt-1 text-sm text-muted">{item.description}</p>
-                </div>
-              </article>
+                <Picture photo={item.thumbnail} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 44vw, 89vw" />
+              </VideoPlayer>
             ))}
           </div>
         </div>
@@ -911,7 +881,15 @@ const sectionViews: SectionViews = {
                 className="mt-5 flex flex-wrap gap-2"
                 aria-label="Social profiles"
               >
-                {sortVisible(d.socials).map((social, i) => {
+                {[
+                  ...footerSocials,
+                  ...sortVisible(d.socials).filter((social) => {
+                    const label = social.label.trim().toLowerCase();
+                    return label !== "linkedin" &&
+                      social.icon?.toLowerCase() !== "linkedin" &&
+                      !footerSocials.some((profile) => profile.label.toLowerCase() === label);
+                  }),
+                ].map((social, i) => {
                   const style =
                     "grid size-10 place-items-center rounded-full border border-blue-100/25 text-white transition-colors hover:border-white/60 hover:bg-white/10";
                   return (

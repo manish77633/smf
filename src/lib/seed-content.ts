@@ -128,6 +128,29 @@ const questions = [
     "You can start by sending an online enquiry. Our team will explain the next steps.",
   ],
 ];
+export const footerSocials = [
+  ["Instagram", "Camera", "https://www.instagram.com/shreemahavirfincorpltd/"],
+  ["Facebook", "Facebook", "https://www.facebook.com/shreemahavirfincorp/"],
+  ["YouTube", "Play", "https://www.youtube.com/@shreemahavirfincorpltd/"],
+].map(([label, icon, url], order) => ({
+  ...go(label, url),
+  icon,
+  ...ordered(order),
+}));
+
+export const homepageShorts: Records["videos"] = [
+  "zk3P7CBxBTY",
+  "wrdODgbb1iA",
+  "bKbRc-o8dvk",
+  "zk3P7CBxBTY",
+].map((id, order) => ({
+  title: "SMF Short " + (order + 1),
+  description: "",
+  youtube: "https://www.youtube.com/shorts/" + id,
+  thumbnail: photo("", ""),
+  ...ordered(order),
+}));
+
 export const records: Records = {
   loans: loanTitles.map((title, order) => ({
     title,
@@ -149,35 +172,7 @@ export const records: Records = {
     featured: order === 1,
     ...ordered(order),
   })),
-  videos: [
-    [
-      "Understanding your loan options",
-      "Write down what the money is for, how much you need and when. Ask about fees and total repayment.",
-      "loan-options",
-      "compare.jpg",
-      "A laptop and payment card",
-    ],
-    [
-      "Preparing your paperwork",
-      "Ask for a document checklist, gather recent paperwork and use the lender’s official channel to share it.",
-      "documents",
-      "checklist.jpg",
-      "People reviewing documents",
-    ],
-    [
-      "Planning a monthly repayment",
-      "Start with reliable income, subtract regular costs and current payments, and leave room for unexpected expenses.",
-      "monthly-budget",
-      "home.jpg",
-      "House model beside keys",
-    ],
-  ].map(([title, description, clip, image, alt], order) => ({
-    title,
-    description,
-    youtube: "/videos/" + clip + ".mp4",
-    thumbnail: photo(image, alt),
-    ...ordered(order),
-  })),
+  videos: homepageShorts,
   testimonials: [
     [
       "demo-rahul",
@@ -522,16 +517,7 @@ export const draft: Draft = {
       ],
       contactTitle: "Contact",
       details,
-      socials: [
-        ["Facebook", "Facebook"],
-        ["Instagram", "Camera"],
-        ["LinkedIn", "LinkedIn"],
-        ["YouTube", "Play"],
-      ].map(([label, icon], order) => ({
-        ...go(label, ""),
-        icon,
-        ...ordered(order),
-      })),
+      socials: footerSocials,
       legal: nav([
         ["Privacy Policy", ""],
         ["Terms & Conditions", ""],

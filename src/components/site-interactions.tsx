@@ -524,8 +524,21 @@ export function VideoPlayer({
   children: ReactNode;
 }) {
   const [play, setPlay] = useState(false);
+  const [inView, setInView] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = card.current;
+    if (!element || !video) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setInView(true);
+      observer.disconnect();
+    }, { threshold: 0.15 });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [video]);
   return (
-    <div className="relative aspect-video bg-ink text-white">
+    <div ref={card} className="panel relative aspect-[9/16] overflow-hidden rounded-[18px] bg-ink text-white">
       {play && sample ? (
         <video
           controls
@@ -535,32 +548,33 @@ export function VideoPlayer({
           className="absolute size-full"
           src={sample}
         />
-      ) : play ? (
+      ) : video && (inView || play) ? (
         <iframe
           title={title}
           src={
-            "https://www.youtube-nocookie.com/embed/" + video + "?autoplay=1"
+            "https://www.youtube-nocookie.com/embed/" + video +
+            "?autoplay=1&mute=1&playsinline=1&loop=1&playlist=" + video +
+            (play ? "&controls=1" : "&controls=0&disablekb=1")
           }
           allow="autoplay; encrypted-media; picture-in-picture"
           allowFullScreen
+          tabIndex={play ? undefined : -1}
           className="absolute size-full"
         />
       ) : (
-        <>
-          {children}
-          {(video || sample) && (
-            <button
-              type="button"
-              className="absolute inset-0 grid place-items-center"
-              aria-label={"Play " + title}
-              onClick={() => setPlay(true)}
-            >
-              <span className="rounded-xl bg-brand p-3">
-                <Play size={21} fill="currentColor" />
-              </span>
-            </button>
-          )}
-        </>
+        children
+      )}
+      {!play && (video || sample) && (
+        <button
+          type="button"
+          className="group absolute inset-0 grid place-items-center"
+          aria-label={"Show playback controls for " + title}
+          onClick={() => setPlay(true)}
+        >
+          <span className="rounded-xl bg-brand p-3 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <Play size={21} fill="currentColor" />
+          </span>
+        </button>
       )}
     </div>
   );
